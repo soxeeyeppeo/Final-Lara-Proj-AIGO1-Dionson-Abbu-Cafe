@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Only admins may delete any record (books, authors, members, ...).
+        // Use @can('delete-records') in Blade and Gate::authorize() in controllers.
+        Gate::define('delete-records', fn (User $user) => $user->isAdmin());
     }
 }
