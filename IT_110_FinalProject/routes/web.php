@@ -5,8 +5,6 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-// The login page is the landing page. Users who are already logged in
-// are sent on to the dashboard by the login route's "guest" middleware.
 Route::redirect('/', '/login');
 
 Route::get('/dashboard', DashboardController::class)
@@ -17,8 +15,13 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Library records: Admin and Staff can view.
+    // Books: Admin and Staff can view, add, and edit.
     Route::get('/books', [BookController::class, 'index'])->name('books.index');
+    Route::get('/books/create', [BookController::class, 'create'])->name('books.create');
+    Route::post('/books', [BookController::class, 'store'])->name('books.store');
+    Route::get('/books/{book}', [BookController::class, 'show'])->name('books.show');
+    Route::get('/books/{book}/edit', [BookController::class, 'edit'])->name('books.edit');
+    Route::put('/books/{book}', [BookController::class, 'update'])->name('books.update');
 
     // Only Admin can delete records.
     Route::middleware('role:admin')->group(function () {
