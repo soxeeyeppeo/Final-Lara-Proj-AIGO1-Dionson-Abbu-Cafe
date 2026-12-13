@@ -17,6 +17,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleUserSeeder::class,
             BookCatalogueSeeder::class,
+            MemberSeeder::class,
+            BorrowingSeeder::class,
         ]);
     }
 }
