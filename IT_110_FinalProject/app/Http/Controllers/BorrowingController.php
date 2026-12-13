@@ -138,7 +138,7 @@ class BorrowingController extends Controller
     public function destroy(Borrowing $borrowing)
     {
         // Only Admin can delete records
-        abort_unless(strtolower((string) auth()->user()->role) === 'admin', 403, 'Only an Admin can delete records.');
+        abort_unless(auth()->user()->hasRole('admin'), 403, 'Only an Admin can delete records.');
 
         DB::transaction(function () use ($borrowing) {
             // If the book was never returned, give the copy back to stock
