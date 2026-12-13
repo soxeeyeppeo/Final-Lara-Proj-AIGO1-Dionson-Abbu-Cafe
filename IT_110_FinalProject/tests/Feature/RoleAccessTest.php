@@ -22,7 +22,10 @@ class RoleAccessTest extends TestCase
             'password_confirmation' => 'password',
         ]);
 
-        $this->assertSame(User::ROLE_STAFF, User::where('email', 'new@example.com')->first()->role);
+        $this->assertSame(
+            User::ROLE_STAFF,
+            User::where('email', 'new@example.com')->first()->role
+        );
     }
 
     public function test_registration_cannot_set_admin_role(): void
@@ -35,21 +38,30 @@ class RoleAccessTest extends TestCase
             'role' => 'admin',
         ]);
 
-        $this->assertSame(User::ROLE_STAFF, User::where('email', 'sneaky@example.com')->first()->role);
+        $this->assertSame(
+            User::ROLE_STAFF,
+            User::where('email', 'sneaky@example.com')->first()->role
+        );
     }
 
     public function test_staff_and_admin_can_view_books(): void
     {
         $book = Book::create(['title' => 'Visible Book']);
-        $deleteUrl = route('books.destroy', $book);
+        $deleteAction = 'action="' . route('books.destroy', $book) . '"';
 
-        // Staff sees the book but no delete form.
-        $this->actingAs(User::factory()->create())->get('/books')
-            ->assertOk()->assertSee('Visible Book')->assertDontSee($deleteUrl, false);
+        // Staff can view the book but cannot see its delete form.
+        $this->actingAs(User::factory()->create())
+            ->get('/books')
+            ->assertOk()
+            ->assertSee('Visible Book')
+            ->assertDontSee($deleteAction, false);
 
-        // Admin sees the delete form.
-        $this->actingAs(User::factory()->admin()->create())->get('/books')
-            ->assertOk()->assertSee($deleteUrl, false);
+        // Admin can view the book and see its delete form.
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/books')
+            ->assertOk()
+            ->assertSee('Visible Book')
+            ->assertSee($deleteAction, false);
     }
 
     public function test_staff_cannot_delete_a_book(): void
@@ -77,10 +89,18 @@ class RoleAccessTest extends TestCase
     public function test_admin_cannot_delete_a_book_with_borrowing_history(): void
     {
         $book = Book::create(['title' => 'Borrowed Book']);
-        $member = Member::create(['member_no' => 'M-001', 'name' => 'Reader', 'joined_at' => now()]);
+
+        $member = Member::create([
+            'member_no' => 'M-001',
+            'name' => 'Reader',
+            'joined_at' => now(),
+        ]);
+
         Borrowing::create([
-            'book_id' => $book->id, 'member_id' => $member->id,
-            'borrowed_at' => now(), 'due_at' => now()->addWeek(),
+            'book_id' => $book->id,
+            'member_id' => $member->id,
+            'borrowed_at' => now(),
+            'due_at' => now()->addWeek(),
         ]);
 
         $this->actingAs(User::factory()->admin()->create())
@@ -92,7 +112,7 @@ class RoleAccessTest extends TestCase
         $this->assertDatabaseHas('books', ['id' => $book->id]);
     }
 
-    public function test_guests_cannot_view_or_delete_books(): void
+            public function test_guests_cannot_view_or_delete_books(): void
     {
         $book = Book::create(['title' => 'Private']);
 
