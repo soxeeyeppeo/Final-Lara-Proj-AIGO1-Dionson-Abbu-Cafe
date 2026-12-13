@@ -81,7 +81,7 @@
                                     <td class="px-4 py-3 text-right whitespace-nowrap">
                                         <a href="{{ route('borrowings.show', $borrowing) }}" class="text-gray-700 hover:underline">View</a>
                                         <a href="{{ route('borrowings.edit', $borrowing) }}" class="ml-3 text-indigo-600 hover:underline">Edit</a>
-                                        @if (strtolower((string) auth()->user()->role) === 'admin')
+                                        @if (auth()->user()->hasRole('admin'))
                                             <button type="button"
                                                     class="js-delete-btn ml-3 text-red-600 hover:underline"
                                                     data-action="{{ route('borrowings.destroy', $borrowing) }}"
