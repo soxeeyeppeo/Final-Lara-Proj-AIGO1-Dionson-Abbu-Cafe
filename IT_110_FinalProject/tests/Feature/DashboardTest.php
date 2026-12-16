@@ -67,13 +67,16 @@ class DashboardTest extends TestCase
 
         $response->assertSee('booksByCategoryChart', false)
             ->assertSee('borrowingsByMonthChart', false)
-            ->assertSee('Needs attention', false);
+            ->assertSee('Needs attention', false)
+            ->assertSee(route('borrowings.index', ['status' => 'overdue']), false)
+            ->assertSee(route('members.index', ['status' => 'active']), false);
     }
 
     public function test_dashboard_works_with_an_empty_library(): void
     {
         $this->actingAs(User::factory()->create())->get('/dashboard')
             ->assertOk()
-            ->assertSee('No data yet.');
+            ->assertSee('No borrowings in the last 6 months.')
+            ->assertSee(route('borrowings.create'), false);
     }
 }
