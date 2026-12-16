@@ -40,6 +40,14 @@ function drawChart(canvas) {
     const labelAxis = {
         grid: { display: false },
         border: { color: COLORS.grid },
+        ticks: {
+            maxRotation: 0,
+            // On narrow screens put "Dec 2026" on two lines instead of tilting it.
+            callback(value) {
+                const label = this.getLabelForValue(value);
+                return !horizontal && this.chart.width < 480 ? label.split(' ') : label;
+            },
+        },
     };
 
     new Chart(canvas, {
@@ -59,6 +67,7 @@ function drawChart(canvas) {
         options: {
             indexAxis: horizontal ? 'y' : 'x',
             maintainAspectRatio: false,
+            animation: false,          // a working screen: show the numbers, don't grow the bars on every load
             interaction: { mode: 'index', intersect: false },  // hover anywhere in the row/column
             scales: horizontal
                 ? { x: valueAxis, y: labelAxis }

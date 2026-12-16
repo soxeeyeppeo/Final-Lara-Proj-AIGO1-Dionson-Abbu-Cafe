@@ -1,5 +1,6 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
+import plugin from 'tailwindcss/plugin';
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -17,5 +18,10 @@ export default {
         },
     },
 
-    plugins: [forms],
+    plugins: [
+        forms,
+        // `mouse:hover:...` applies hover styles only on devices with a real pointer,
+        // so a tap on a phone does not leave a card stuck in its hover state.
+        plugin(({ addVariant }) => addVariant('mouse', '@media (hover: hover) and (pointer: fine)')),
+    ],
 };
