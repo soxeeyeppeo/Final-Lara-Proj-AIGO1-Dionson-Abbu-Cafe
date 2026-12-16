@@ -7,7 +7,11 @@
     $tag = $href ? 'a' : 'div';
     $classes = 'block rounded-lg bg-white p-4 shadow-sm sm:p-5';
     if ($href) {
-        $classes .= ' group transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-100';
+        // Colour fades on hover (mouse only); the card dips slightly while pressed.
+        // Movement is skipped when the user has asked for reduced motion.
+        $classes .= ' group [transition:background-color_150ms_ease,transform_160ms_cubic-bezier(0.23,1,0.32,1)]'
+            .' mouse:hover:bg-gray-50 motion-safe:active:scale-[0.985]'
+            .' focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-100';
     }
 @endphp
 
@@ -23,7 +27,7 @@
         </div>
 
         @if ($href)
-            <svg class="h-4 w-4 shrink-0 text-gray-400 transition-colors group-hover:text-gray-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <svg class="h-4 w-4 shrink-0 text-gray-400 [transition:color_150ms_ease,transform_200ms_cubic-bezier(0.23,1,0.32,1)] mouse:group-hover:text-gray-600 motion-safe:mouse:group-hover:translate-x-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
             </svg>
         @endif

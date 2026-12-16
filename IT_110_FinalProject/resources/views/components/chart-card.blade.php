@@ -28,8 +28,13 @@
             <script type="application/json" data-chart-data="{{ $id }}">@json($data)</script>
         </div>
 
-        <details class="mt-3 text-sm">
-            <summary class="w-fit cursor-pointer rounded text-gray-500 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">View as table</summary>
+        <details class="group/table mt-3 text-sm">
+            <summary class="flex w-fit cursor-pointer list-none items-center gap-1 rounded text-gray-500 transition-colors duration-150 mouse:hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
+                <svg class="h-4 w-4 shrink-0 group-open/table:rotate-90 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.77,0,0.175,1)]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+                </svg>
+                View as table
+            </summary>
             <table class="mt-2 w-full text-left">
                 <thead>
                     <tr class="border-b border-gray-200 text-gray-500">
