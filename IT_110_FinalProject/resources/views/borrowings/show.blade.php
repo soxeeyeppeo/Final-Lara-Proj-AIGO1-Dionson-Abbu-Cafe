@@ -50,10 +50,52 @@
                         <dt class="text-gray-500">Issued by</dt>
                         <dd class="font-medium text-gray-900">{{ $borrowing->issuer?->name ?? 'Unknown' }}</dd>
                     </div>
+                    <div>
+                        @php
+                            $fine     = $borrowing->fines->sortByDesc('id')->first();
+                            $daysLate = $borrowing->daysLate();
+                            $rate     = '₱'.number_format(\App\Models\Fine::PER_DAY, 2).' per day';
+                        @endphp
+                        <dt class="text-gray-500">Fine</dt>
+                        <dd class="font-medium text-gray-900">
+                            @if ($fine?->paid_at)
+                                ₱{{ number_format($fine->amount, 2) }}
+                                <span class="font-normal text-gray-500">· paid {{ $fine->paid_at->format('M d, Y') }}</span>
+                            @elseif ($fine)
+                                ₱{{ number_format($fine->amount, 2) }}
+                                <span class="font-normal text-gray-500">· unpaid ({{ $daysLate }} {{ Str::plural('day', $daysLate) }} late, {{ $rate }})</span>
+                            @elseif ($borrowing->status !== 'returned' && $daysLate > 0)
+                                ₱{{ number_format($borrowing->fineAmount(), 2) }} so far
+                                <span class="font-normal text-gray-500">· {{ $daysLate }} {{ Str::plural('day', $daysLate) }} late, {{ $rate }}. Charged when the book is returned.</span>
+                            @else
+                                None
+                            @endif
+                        </dd>
+                    </div>
                 </dl>
 
                 <div class="mt-6 flex items-center justify-end gap-3">
                     <a href="{{ route('borrowings.index') }}" class="text-sm text-gray-600 underline">Back to list</a>
+                    @if ($borrowing->status !== 'returned')
+                        <form method="POST" action="{{ route('borrowings.return', $borrowing) }}">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit"
+                                    class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50">
+                                Mark as returned
+                            </button>
+                        </form>
+                    @endif
+                    @if ($fine && ! $fine->paid_at)
+                        <form method="POST" action="{{ route('borrowings.fine.pay', $borrowing) }}">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit"
+                                    class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50">
+                                Mark fine as paid
+                            </button>
+                        </form>
+                    @endif
                     <a href="{{ route('borrowings.edit', $borrowing) }}"
                        class="inline-flex items-center rounded-md bg-gray-800 px-4 py-2 text-xs font-semibold text-white hover:bg-gray-700">
                         Edit

@@ -33,6 +33,8 @@ All work was merged into `main` through Pull Requests.
 ### Member 3: Borrowings and Members
 - Borrowings: full CRUD linked to Books and Members. Dropdowns select the book and member when recording a borrowing, and available copies update automatically.
 - Search by member or book, and filter by status (Borrowed, Overdue, Returned), with pagination.
+- A "Mark returned" button on the list and details page returns a book in one click with today's date.
+- Fines: a book returned after its due date is charged ₱5.00 for each day late. The borrowing's details page shows the fine (or the amount building up on a book still out) and lets staff mark it as paid. The Borrowings list has a Fine column and an "Unpaid fine" filter that shows who still owes money. The dashboard's Unpaid fines card shows the total still owed and links to that filtered list.
 - Members: full CRUD with search, status filter (Active, Suspended) and pagination. Each member's page shows their borrowing history.
 - JavaScript: delete confirmation modal, auto-computed due date from the loan days, today's date filled in when a loan is marked returned, and member numbers typed in capital letters.
 

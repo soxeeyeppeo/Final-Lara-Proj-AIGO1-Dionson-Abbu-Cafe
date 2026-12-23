@@ -29,8 +29,15 @@ class DashboardController extends Controller
             'overdue' => (clone $onLoan)
                 ->where(fn ($q) => $q->where('status', 'overdue')->orWhere('due_at', '<', $today))
                 ->count(),
-            'unpaid_fines' => (float) Fine::whereNull('paid_at')->sum('amount'),
         ];
+
+        // Fines: unpaid fines from late returns, plus what overdue books still out have built up.
+        $recordedFines = (float) Fine::whereNull('paid_at')->sum('amount');
+        $accruingFines = (float) (clone $onLoan)->where('due_at', '<', $today)->get()
+            ->sum(fn (Borrowing $b) => $b->fineAmount());
+
+        $stats['unpaid_fines'] = $recordedFines + $accruingFines;
+        $stats['accruing_fines'] = $accruingFines;
 
         // Chart 1: how many book titles each category holds.
         $booksByCategory = Category::withCount('books')

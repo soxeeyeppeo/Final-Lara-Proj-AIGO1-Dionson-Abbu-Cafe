@@ -33,16 +33,16 @@ class DashboardTest extends TestCase
         Member::create(['member_no' => 'M2', 'name' => 'Suspended', 'joined_at' => now(), 'status' => 'suspended']);
 
         // One overdue loan, one loan still within its due date, one returned loan.
-        $overdue = Borrowing::create(['book_id' => $b1->id, 'member_id' => $m->id,
+        Borrowing::create(['book_id' => $b1->id, 'member_id' => $m->id,
             'borrowed_at' => now()->subDays(20), 'due_at' => now()->subDays(6)]);
         Borrowing::create(['book_id' => $b2->id, 'member_id' => $m->id,
             'borrowed_at' => now()->subDay(), 'due_at' => now()->addDays(13)]);
-        Borrowing::create(['book_id' => $b2->id, 'member_id' => $m->id,
+        $returned = Borrowing::create(['book_id' => $b2->id, 'member_id' => $m->id,
             'borrowed_at' => now()->subDays(30), 'due_at' => now()->subDays(16),
             'returned_at' => now()->subDays(17), 'status' => 'returned']);
 
-        Fine::create(['borrowing_id' => $overdue->id, 'amount' => 25.50]);
-        Fine::create(['borrowing_id' => $overdue->id, 'amount' => 10, 'paid_at' => now()]);
+        Fine::create(['borrowing_id' => $returned->id, 'amount' => 25.50]);
+        Fine::create(['borrowing_id' => $returned->id, 'amount' => 10, 'paid_at' => now()]);
 
         $response = $this->actingAs(User::factory()->create())->get('/dashboard');
 
@@ -54,7 +54,9 @@ class DashboardTest extends TestCase
         $this->assertSame(1, $stats['active_members']);
         $this->assertSame(2, $stats['on_loan']);
         $this->assertSame(1, $stats['overdue']);
-        $this->assertEquals(25.50, $stats['unpaid_fines']);
+        // 25.50 unpaid + the overdue loan's 6 days late x the daily rate. The paid fine is left out.
+        $this->assertEquals(6 * Fine::PER_DAY, $stats['accruing_fines']);
+        $this->assertEquals(25.50 + 6 * Fine::PER_DAY, $stats['unpaid_fines']);
 
         $this->assertSame(
             [['label' => 'Fiction', 'value' => 2], ['label' => 'Science', 'value' => 1]],
@@ -69,6 +71,7 @@ class DashboardTest extends TestCase
             ->assertSee('borrowingsByMonthChart', false)
             ->assertSee('Needs attention', false)
             ->assertSee(route('borrowings.index', ['status' => 'overdue']), false)
+            ->assertSee(route('borrowings.index', ['status' => 'unpaid_fine']), false)
             ->assertSee(route('members.index', ['status' => 'active']), false);
     }
 

@@ -30,8 +30,11 @@
                              :alert="$stats['overdue'] > 0"
                              :href="route('borrowings.index', ['status' => 'overdue'])" />
 
-                <x-stat-card label="Unpaid fines" :value="number_format($stats['unpaid_fines'], 2)"
-                             hint="Total amount not yet paid" />
+                <x-stat-card label="Unpaid fines" :value="'₱'.number_format($stats['unpaid_fines'], 2)"
+                             :hint="$stats['accruing_fines'] > 0
+                                 ? 'Includes ₱'.number_format($stats['accruing_fines'], 2).' still growing on overdue books'
+                                 : 'Owed for late returns'"
+                             :href="route('borrowings.index', ['status' => 'unpaid_fine'])" />
             </div>
 
             {{-- Charts --}}
