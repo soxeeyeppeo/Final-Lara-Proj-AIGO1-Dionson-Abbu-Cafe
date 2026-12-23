@@ -24,7 +24,7 @@
                         <select name="status"
                                 class="border-gray-300 rounded-md shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500">
                             <option value="">All statuses</option>
-                            @foreach (['borrowed' => 'Borrowed', 'overdue' => 'Overdue', 'returned' => 'Returned'] as $value => $label)
+                            @foreach (['borrowed' => 'Borrowed', 'overdue' => 'Overdue', 'returned' => 'Returned', 'unpaid_fine' => 'Unpaid fine'] as $value => $label)
                                 <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
                             @endforeach
                         </select>
@@ -53,6 +53,7 @@
                                 <th class="px-4 py-3 font-medium">Due</th>
                                 <th class="px-4 py-3 font-medium">Returned</th>
                                 <th class="px-4 py-3 font-medium">Status</th>
+                                <th class="px-4 py-3 font-medium">Fine</th>
                                 <th class="px-4 py-3 font-medium text-right">Actions</th>
                             </tr>
                         </thead>
@@ -78,7 +79,26 @@
                                             {{ ucfirst($status) }}
                                         </span>
                                     </td>
+                                    <td class="px-4 py-3 whitespace-nowrap tabular-nums">
+                                        @php $fine = $borrowing->fines->sortByDesc('id')->first(); @endphp
+                                        @if ($fine?->paid_at)
+                                            <span class="text-gray-500">₱{{ number_format($fine->amount, 2) }} paid</span>
+                                        @elseif ($fine)
+                                            <span class="font-medium text-red-700">₱{{ number_format($fine->amount, 2) }} unpaid</span>
+                                        @elseif ($status === 'overdue')
+                                            <span class="font-medium text-red-700">₱{{ number_format($borrowing->fineAmount(), 2) }} so far</span>
+                                        @else
+                                            <span class="text-gray-400">-</span>
+                                        @endif
+                                    </td>
                                     <td class="px-4 py-3 text-right whitespace-nowrap">
+                                        @if ($borrowing->status !== 'returned')
+                                            <form method="POST" action="{{ route('borrowings.return', $borrowing) }}" class="mr-3 inline">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit" class="text-green-700 hover:underline">Mark returned</button>
+                                            </form>
+                                        @endif
                                         <a href="{{ route('borrowings.show', $borrowing) }}" class="text-gray-700 hover:underline">View</a>
                                         <a href="{{ route('borrowings.edit', $borrowing) }}" class="ml-3 text-indigo-600 hover:underline">Edit</a>
                                         @if (auth()->user()->hasRole('admin'))
@@ -93,7 +113,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="px-4 py-8 text-center text-gray-500">
+                                    <td colspan="9" class="px-4 py-8 text-center text-gray-500">
                                         No borrowings found. Click "New borrowing" to add one.
                                     </td>
                                 </tr>

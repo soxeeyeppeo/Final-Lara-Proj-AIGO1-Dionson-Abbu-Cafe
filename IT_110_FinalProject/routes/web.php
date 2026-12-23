@@ -30,6 +30,8 @@ Route::middleware('auth')->group(function () {
 
     // Borrowings: Admin and Staff can view, add, and edit.
     Route::resource('borrowings', BorrowingController::class)->except('destroy');
+    Route::patch('/borrowings/{borrowing}/return', [BorrowingController::class, 'markReturned'])->name('borrowings.return');
+    Route::patch('/borrowings/{borrowing}/fine', [BorrowingController::class, 'payFine'])->name('borrowings.fine.pay');
 
     // Members: Admin and Staff can view, add, and edit.
     Route::resource('members', MemberController::class)->except('destroy');
